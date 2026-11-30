@@ -8,8 +8,9 @@ list, the JSON the calendar script reads, and the schema.org markup. Nothing abo
 events is hand-written in the .part files; they carry {{TOKENS}} instead.
 
 Past events are marked hidden at BUILD time (against the build date) and hidden
-again at VIEW time by js/calendar.js, so a stale deploy still shows the right
-thing to a visitor.
+again at VIEW time, so a stale deploy still shows the right thing to a visitor:
+js/calendar.js does it for the events page (list, grid and the schema.org
+markup), js/main.js for the cards on the home page.
 """
 
 import datetime
@@ -149,12 +150,18 @@ def _map_link(ev, cls="btn btn--outline"):
             'Map &amp; directions</a>')
 
 
-def home_cards(events, today, limit=3):
+def home_cards(events, today, limit=3, spares=3, series_dates=12):
     """The three next events, as tier cards, for the home page.
 
     An event marked ``featured: true`` keeps a slot even when more than
     ``limit`` events come before it — the latest non-featured pick is dropped
-    to make room. Cards stay in date order either way."""
+    to make room. Cards stay in date order either way.
+
+    The page may be viewed long after it was built, so each card carries what
+    js/main.js needs to keep it honest: ``data-end`` (hide the card once that day
+    is over), and for a repeating event ``data-dates`` (its next dates, so the
+    card moves on to the next one instead of vanishing). Up to ``spares`` further
+    events are written as hidden cards that take the place of one that passed."""
     upcoming, seen = [], set()
     for e in events:
         if is_past(e, today) or (e["series"] and e["series"] in seen):
@@ -171,12 +178,23 @@ def home_cards(events, today, limit=3):
         live.pop(drop[-1])
         live.append(ev)
     live.sort(key=upcoming.index)
+    spare = [e for e in upcoming if not any(e is x for x in live)][:spares]
+    cards = sorted(live + spare, key=upcoming.index)
     if not live:
         return ('      <p class="lede">Nothing on the calendar just now. '
                 '<a href="events.html">Check the calendar</a> — we add events as they are set.</p>')
-    out = ['      <div class="grid grid--3">']
-    for ev in live:
-        out.append('        <div class="tier">')
+    out = [f'      <div class="grid grid--3" data-home-events="{limit}">']
+    for ev in cards:
+        attrs = ""
+        if ev["end"]:
+            attrs += f' data-end="{ev["end"].isoformat()}"'
+        if ev["series"] and not ev["whenText"]:
+            nxt = [e["start"].isoformat() for e in events
+                   if e["series"] == ev["series"] and e["start"] >= ev["start"]][:series_dates]
+            attrs += f' data-dates="{" ".join(nxt)}"'
+        if any(ev is x for x in spare):
+            attrs += " data-spare hidden"
+        out.append(f'        <div class="tier"{attrs}>')
         out.append(f'          <p class="tier__buys">{_t(ev["title"])}</p>')
         out.append(f'          <p class="tier__amount" style="font-size:1.5rem">{_t(short_when(ev))}</p>')
         if ev["summary"]:

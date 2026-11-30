@@ -282,6 +282,61 @@
     }
   }
 
+  /* -------------------------------------------------- home event cards */
+  // The cards are written when the site is built, and the site can go weeks
+  // without a rebuild. Same idea as js/calendar.js on the events page: a card
+  // whose day is over is hidden, a repeating event moves on to its next date,
+  // and a spare card (built hidden) takes the empty place.
+  var evGrid = document.querySelector('[data-home-events]');
+  if (evGrid) {
+    var EV_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+                     'July', 'August', 'September', 'October', 'November', 'December'];
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var evNow = new Date();
+    // The visitor's own date as YYYY-MM-DD; these compare correctly as text.
+    var evToday = evNow.getFullYear() + '-' + two(evNow.getMonth() + 1) + '-' + two(evNow.getDate());
+    var evLimit = parseInt(evGrid.getAttribute('data-home-events'), 10) || 3;
+    var evShown = [];
+    var evSpare = [];
+
+    Array.prototype.forEach.call(evGrid.children, function (card) {
+      var end = card.getAttribute('data-end');   // no data-end: no date set yet, never past
+      var dates = (card.getAttribute('data-dates') || '').split(' ').filter(Boolean);
+      if (dates.length) {
+        var next = dates.filter(function (d) { return d >= evToday; })[0];
+        if (next && next !== dates[0]) {
+          var when = card.querySelector('.tier__amount');
+          var p = next.split('-');
+          if (when) when.textContent = EV_MONTHS[+p[1] - 1] + ' ' + (+p[2]);
+          Array.prototype.forEach.call(card.querySelectorAll('a[href$="-' + dates[0] + '"]'), function (a) {
+            a.setAttribute('href', a.getAttribute('href').slice(0, -dates[0].length) + next);
+          });
+        }
+        end = next || dates[dates.length - 1];
+      }
+      card.hidden = true;
+      if (end && end < evToday) return;
+      card._when = end || '9999-12-31';
+      (card.hasAttribute('data-spare') ? evSpare : evShown).push(card);
+    });
+
+    evShown = evShown.concat(evSpare).slice(0, evLimit);
+    evShown.sort(function (a, b) { return a._when < b._when ? -1 : a._when > b._when ? 1 : 0; });
+    evShown.forEach(function (card) { card.hidden = false; evGrid.appendChild(card); });
+
+    if (!evShown.length) {
+      var none = document.createElement('p');
+      none.className = 'lede';
+      none.appendChild(document.createTextNode('Nothing on the calendar just now. '));
+      var cal = document.createElement('a');
+      cal.href = 'events.html';
+      cal.textContent = 'Check the calendar';
+      none.appendChild(cal);
+      none.appendChild(document.createTextNode(' — we add events as they are set.'));
+      evGrid.parentNode.replaceChild(none, evGrid);
+    }
+  }
+
   /* ------------------------------------------------------ event pop-up */
   // Home page only. Shown once per visit (browser session) and never after the
   // moment in data-until, so it retires itself. ?popup=1 always shows it.

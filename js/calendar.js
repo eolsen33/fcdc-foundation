@@ -56,6 +56,21 @@
     if (li && li.classList.contains('evt')) li.hidden = ev._past;
   });
 
+  /* ---- Same for the search-engine markup: a past date is not "scheduled" -- */
+  Array.prototype.forEach.call(document.querySelectorAll('script[type="application/ld+json"]'), function (tag) {
+    var items;
+    try { items = JSON.parse(tag.textContent); } catch (err) { return; }
+    if (!Array.isArray(items)) return;
+    var keep = items.filter(function (it) {
+      if (!it || it['@type'] !== 'Event') return true;
+      var end = ymd(String(it.endDate || it.startDate || '').slice(0, 10));
+      return !(end && end < today);
+    });
+    if (keep.length === items.length) return;
+    if (keep.length) tag.textContent = JSON.stringify(keep);
+    else tag.parentNode.removeChild(tag);
+  });
+
   var list = document.getElementById('event-list');
   if (list && !list.querySelector('.evt:not([hidden])')) {
     var empty = document.createElement('li');
@@ -208,7 +223,8 @@
     if (!track) return;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var slides = [];      // visible .evt slides, in order
-    var current = 0;
+    var current = -1;     // -1 until the first slide is set, so that one always reaches the grid
+    var gliding = 0;      // timer id while a goTo() smooth scroll is in flight
     var bar, count, prevBtn, nextBtn, dots;
 
     function collect() {
@@ -220,8 +236,13 @@
     function goTo(i, instant) {
       if (!slides.length) return;
       i = Math.max(0, Math.min(slides.length - 1, i));
+      var smooth = !(instant || reduce);
+      // While the track glides to slide i, its scroll events still report the
+      // slides it passes; they must not drag the count and the grid back.
+      clearTimeout(gliding);
+      gliding = smooth ? setTimeout(function () { gliding = 0; }, 900) : 0;
       track.scrollTo({ left: slides[i].offsetLeft - track.clientLeft,
-                       behavior: (instant || reduce) ? 'auto' : 'smooth' });
+                       behavior: smooth ? 'smooth' : 'auto' });
       setCurrent(i);
     }
 
@@ -236,8 +257,12 @@
     }
 
     function setCurrent(i) {
+      // The slideshow moves the grid only when the slide on show changes. A
+      // resize or a scroll that lands on the same slide leaves the month the
+      // visitor paged to (possibly one with no events) alone.
+      var changed = i !== current;
       current = i;
-      if (slides[i]) showOnGrid(slides[i]);
+      if (changed && slides[i]) showOnGrid(slides[i]);
       if (count) count.innerHTML = '<b>' + (i + 1) + '</b> of ' + slides.length;
       if (prevBtn) prevBtn.disabled = i === 0;
       if (nextBtn) nextBtn.disabled = i >= slides.length - 1;
@@ -317,8 +342,13 @@
       var raf = 0;
       track.addEventListener('scroll', function () {
         if (raf) return;
-        raf = requestAnimationFrame(function () { raf = 0; setCurrent(nearest()); });
+        raf = requestAnimationFrame(function () { raf = 0; if (!gliding) setCurrent(nearest()); });
       }, { passive: true });
+      track.addEventListener('scrollend', function () {
+        if (!gliding) return;
+        clearTimeout(gliding); gliding = 0;
+        setCurrent(nearest());
+      });
 
       track.setAttribute('tabindex', '0');
       track.addEventListener('keydown', function (e) {
