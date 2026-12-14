@@ -46,6 +46,10 @@
       "start": "2026-12-04",
       "repeat": "first-friday",
       "until": "2029-11-30",
+      "skip": [
+        "2027-01-01"
+      ],
+      "time": "5:30–8:30 pm",
       "location": "Veterans Park, Flagler Beach",
       "kind": "community",
       "summary": "We have a table at First Friday in Flagler Beach every month. Stop by, say hello, and find out what the Foundation does and how you can help. It is an outdoor event, so bad weather can cancel it.",
@@ -71,6 +75,19 @@
       "popup": true,
       "popupUntil": "2026-12-16T20:00",
       "popupText": "Have lunch or dinner at Texas Roadhouse in Palm Coast, dine in or to go, and drop your receipt in our donation box. They give 10% of your food purchase to the Foundation."
+    },
+    {
+      "title": "Clean for a Cause — Caliber Car Wash",
+      "start": "2027-02-12",
+      "end": "2027-02-14",
+      "location": "Caliber Car Wash, 105 John Anderson Hwy, Flagler Beach",
+      "kind": "fundraiser",
+      "summary": "Get your car washed at Caliber Car Wash in Flagler Beach any of the three days and tell them at checkout that you are there to support the FCDC HOPE Foundation. Caliber donates a share of the wash proceeds to the Foundation.",
+      "link": "contact.html?subject=general",
+      "linkText": "Ask about this one",
+      "needsConfirming": true,
+      "confirmText": "The dates are set. The hours and what to say at checkout are still being settled — check back closer to the day.",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Caliber+Car+Wash+105+John+Anderson+Hwy+Flagler+Beach+FL"
     },
     {
       "title": "Fall Outreach with the City of Palm Coast",
