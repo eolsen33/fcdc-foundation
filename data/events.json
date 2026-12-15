@@ -63,7 +63,7 @@
       "time": "2:00–8:00 pm",
       "location": "Texas Roadhouse, 1298 Palm Coast Pkwy SW, Palm Coast",
       "kind": "fundraiser",
-      "summary": "Eat at Texas Roadhouse in Palm Coast any time between 2 and 8 pm, dine in or to go, and drop your receipt in our donation box. Texas Roadhouse donates 10% of your food purchase to the Foundation (alcohol and discounts are not counted). For to-go orders, call (386) 302-4983.",
+      "summary": "Eat at Texas Roadhouse in Palm Coast any time between 2 and 8 pm, dine in or to go. Ask your server for a paper receipt, and drop it in the Dine to Donate box as you leave. Texas Roadhouse donates 10% of your food purchase to the Foundation (alcohol and discounts are not counted). For to-go orders, call (386) 302-4983.",
       "link": "contact.html?subject=general",
       "linkText": "Ask about this one",
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=Texas+Roadhouse+1298+Palm+Coast+Pkwy+SW+Palm+Coast+FL",
@@ -74,7 +74,7 @@
       ],
       "popup": true,
       "popupUntil": "2026-12-16T20:00",
-      "popupText": "Have lunch or dinner at Texas Roadhouse in Palm Coast, dine in or to go, and drop your receipt in our donation box. They give 10% of your food purchase to the Foundation."
+      "popupText": "Have lunch or dinner at Texas Roadhouse in Palm Coast, dine in or to go. Ask your server for a paper receipt, and drop it in the Dine to Donate box as you leave. They give 10% of your food purchase to the Foundation."
     },
     {
       "title": "Clean for a Cause — Caliber Car Wash",
