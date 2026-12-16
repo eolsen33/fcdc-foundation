@@ -45,4 +45,12 @@ META = {
         "title": "Contact & Volunteer | Flagler County Drug Court Foundation",
         "description": "Reach the Flagler County Drug Court Foundation, request a Narcan training, volunteer, or ask about business sponsorship. Palm Coast, Florida.",
     },
+    "members.html": {
+        "title": "Membership | Flagler County Drug Court Foundation",
+        "description": "Join the Flagler County Drug Court Foundation as a member. Membership is free: tell us which events you can help at and pick your volunteer hours.",
+    },
+    "volunteer.html": {
+        "title": "Volunteer | Flagler County Drug Court Foundation",
+        "description": "Volunteer with the Flagler County Drug Court Foundation. See the events where help is needed and sign up for the hours that suit you.",
+    },
 }

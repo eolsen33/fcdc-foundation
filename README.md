@@ -20,6 +20,9 @@ css/style.css              one stylesheet, palette as CSS custom properties
 js/donate-config.js        ← the only file you edit to connect the donation form
 js/main.js                 nav, form validation, donate links (progressive enhancement)
 js/calendar.js             the month grid on events.html (enhancement only)
+members.html volunteer.html  membership + volunteer sign-up; they talk to the member database
+js/members.js              (PocketBase, source in ../backend/, README there). Only admins are sent names.
+hit.php                    visitor counter (writes CSVs outside the web root; no cookies)
 assets/fonts/              self-hosted Lexend + Source Sans 3 (88 KB, no Google request)
 assets/img/                WebP with JPEG/PNG fallbacks
 assets/video/              podcast theme (MP4 + WebM) and its .vtt caption track

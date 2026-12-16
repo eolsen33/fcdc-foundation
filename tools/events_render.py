@@ -253,6 +253,7 @@ def event_list(events, today):
         if ev["flyer"]:
             out.append(f'              <a class="btn btn--outline" href="assets/img/{_e(ev["flyer"])}-1120.webp" '
                        'target="_blank" rel="noopener">See the flyer</a>')
+        out.append(f'              <a class="btn btn--outline" href="volunteer.html?e={_e(ev["id"])}">Volunteer</a>')
         out.append(f'              <button class="btn btn--outline" type="button" data-ics="{_e(ev["id"])}">'
                    'Add to my calendar</button>')
         out.append('            </p>')

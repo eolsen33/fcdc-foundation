@@ -1,0 +1,29 @@
+
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Volunteer</p>
+      <h1>Lend a hand.</h1>
+      <p>Pick an event and tell us you can help. Where there is a sign-up sheet, choose the hours that suit you.</p>
+    </div>
+  </section>
+
+  <div class="spacer-bar" aria-hidden="true"></div>
+
+  <section class="section" aria-label="Events you can help at">
+    <div class="container">
+      <noscript>
+        <div class="callout callout--gold">
+          <p class="mb-0">The volunteer sign-up needs JavaScript. If you would rather not turn it on,
+          <a href="contact.html?subject=volunteer">send us a message</a> and tell us which event you can help at.</p>
+        </div>
+      </noscript>
+      <div data-volunteer class="v-app">
+        <p class="lede">Loading the events&hellip;</p>
+      </div>
+      <p class="mt-6 field__help">Volunteering is for members, and <a href="members.html">membership is free</a>.
+      Not sure where you fit? <a href="contact.html?subject=volunteer">Tell us what you are good at</a> and we will find a place for you.</p>
+    </div>
+  </section>
+
+{{EVENTS_DATA}}
+

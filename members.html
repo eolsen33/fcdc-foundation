@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membership | Flagler County Drug Court Foundation</title>
+<meta name="description" content="Join the Flagler County Drug Court Foundation as a member. Membership is free: tell us which events you can help at and pick your volunteer hours.">
+<link rel="canonical" href="https://fcdcfoundation.org/members.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Membership | Flagler County Drug Court Foundation">
+<meta property="og:description" content="Join the Flagler County Drug Court Foundation as a member. Membership is free: tell us which events you can help at and pick your volunteer hours.">
+<meta property="og:url" content="https://fcdcfoundation.org/members.html">
+<meta property="og:image" content="https://fcdcfoundation.org/assets/img/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Flagler County Drug Court Foundation — recovery, hope, and second chances">
+<meta property="og:site_name" content="Flagler County Drug Court Foundation">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="assets/img/hope-logo.png">
+<link rel="preload" href="assets/fonts/Lexend-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=20261215b">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/hope-logo.webp" alt="Flagler County Drug Court Foundation — HOPE: Helping Our Participants Excel" width="180" height="88">
+      <span class="brand__text">Flagler County Drug&nbsp;Court Foundation</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <svg class="nav-toggle__open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg class="nav-toggle__close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <span>Menu</span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="drug-court.html">Drug Court</a></li>
+        <li><a href="narcan.html">Narcan</a></li>
+        <li><a href="podcast.html">Podcast</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="ways-to-give.html">Ways to Give</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn btn--donate header-donate" href="ways-to-give.html" data-donate>Donate</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Membership</p>
+      <h1>Become a member.</h1>
+      <p>Members are the people we call on. Join free, tell us which events you can help at, and pick the hours that suit you.</p>
+    </div>
+  </section>
+
+  <div class="spacer-bar" aria-hidden="true"></div>
+
+  <!-- ============================ ACCOUNT ============================ -->
+  <section class="section" aria-label="Your membership" data-members>
+    <div class="container">
+
+      <noscript>
+        <div class="callout callout--gold">
+          <p class="mb-0">Joining and signing in need JavaScript. If you would rather not turn it on,
+          <a href="contact.html?subject=volunteer">send us a message</a> and we will sign you up by hand.</p>
+        </div>
+      </noscript>
+
+      <!-- signed out -->
+      <div id="m-out" hidden>
+        <div class="grid grid--2 m-cards">
+
+          <div class="card">
+            <h2>Join free</h2>
+            <form class="form" id="join-form" method="post" action="members.html" novalidate>
+              <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <div class="field">
+                <label for="join-name">Your name <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="join-name" name="name" required autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="join-email">Your email <span class="req" aria-hidden="true">*</span></label>
+                <input type="email" id="join-email" name="email" required autocomplete="email" inputmode="email">
+              </div>
+              <div class="field">
+                <label for="join-phone">Phone <span style="font-weight:400;color:var(--color-text-muted)">(optional)</span></label>
+                <input type="tel" id="join-phone" name="phone" autocomplete="tel" inputmode="tel">
+                <p class="field__help">So we can reach you on the day if plans change.</p>
+              </div>
+              <div class="field">
+                <label for="join-password">Choose a password <span class="req" aria-hidden="true">*</span></label>
+                <input type="password" id="join-password" name="password" required minlength="10" autocomplete="new-password">
+                <p class="field__help">At least 10 characters.</p>
+              </div>
+              <button class="btn btn--primary btn--lg" type="submit" disabled>Join free</button>
+              <p class="form__status" role="status" hidden></p>
+              <p class="field__help">Only the Foundation's two administrators can see your name, email and phone.
+              Other members and visitors never do, and we do not add anyone to a mailing list.</p>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Already a member? Sign in</h2>
+            <form class="form" id="signin-form" method="post" action="members.html" novalidate>
+              <div class="field">
+                <label for="signin-email">Your email</label>
+                <input type="email" id="signin-email" name="email" required autocomplete="username" inputmode="email">
+              </div>
+              <div class="field">
+                <label for="signin-password">Your password</label>
+                <input type="password" id="signin-password" name="password" required autocomplete="current-password">
+              </div>
+              <button class="btn btn--primary btn--lg" type="submit" disabled>Sign in</button>
+              <p class="form__status" role="status" hidden></p>
+            </form>
+            <p><button class="btn-link" type="button" id="forgot-toggle">Forgot my password</button></p>
+            <form class="form" id="forgot-form" method="post" action="members.html" novalidate hidden>
+              <div class="field">
+                <label for="forgot-email">Your email</label>
+                <input type="email" id="forgot-email" name="email" required autocomplete="username" inputmode="email">
+                <p class="field__help">We will email you a link to choose a new password.</p>
+              </div>
+              <button class="btn btn--outline" type="submit" disabled>Email me the link</button>
+              <p class="form__status" role="status" hidden></p>
+            </form>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- the link in the "choose a password" email lands here -->
+      <div id="m-reset" hidden>
+        <div class="card narrow">
+          <h2>Choose a password</h2>
+          <form class="form" id="reset-form" method="post" action="members.html" novalidate>
+            <div class="field">
+              <label for="reset-password">New password</label>
+              <input type="password" id="reset-password" name="password" required minlength="10" autocomplete="new-password">
+              <p class="field__help">At least 10 characters.</p>
+            </div>
+            <div class="field">
+              <label for="reset-password2">Type it once more</label>
+              <input type="password" id="reset-password2" name="password2" required minlength="10" autocomplete="new-password">
+            </div>
+            <button class="btn btn--primary btn--lg" type="submit" disabled>Save my password</button>
+            <p class="form__status" role="status" hidden></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- signed in: filled in by js/members.js -->
+      <div id="m-in" hidden></div>
+      <div id="m-admin" class="m-admin" hidden></div>
+
+    </div>
+  </section>
+
+  <!-- ============================ TIERS ============================ -->
+  <section class="section section--tint" aria-labelledby="tiers-heading" id="tiers">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="tiers-heading">Four ways to be a member</h2>
+        <p class="lede">Every membership does exactly the same things. The free one is a real membership, not a trial.
+        The others are for people who also want to give a little each month.</p>
+      </div>
+
+      <div class="grid grid--4">
+        <div class="tier">
+          <p class="tier__buys">Member</p>
+          <p class="tier__amount">Free</p>
+          <p>Say you can help at an event, pick your hours on the volunteer sign-up sheets, and see what you signed up for.</p>
+        </div>
+        <div class="tier">
+          <p class="tier__buys">Member</p>
+          <p class="tier__amount">$5 <span class="tier__per">a month</span></p>
+          <p>Everything in the free membership. Your $60 a year is about the price of one Narcan kit.</p>
+        </div>
+        <div class="tier">
+          <p class="tier__buys">Member</p>
+          <p class="tier__amount">$10 <span class="tier__per">a month</span></p>
+          <p>Everything in the free membership. Your $120 a year is about the price of two Narcan kits.</p>
+        </div>
+        <div class="tier">
+          <p class="tier__buys">Member</p>
+          <p class="tier__amount">$20 <span class="tier__per">a month</span></p>
+          <p>Everything in the free membership. Your $240 a year is about what it costs to get one driver's license reinstated.</p>
+        </div>
+      </div>
+
+      <div class="callout mt-6">
+        <p class="mb-0"><strong>The $5, $10 and $20 memberships open soon.</strong> Join free today and you can move up
+        when they do. If you would like to give monthly right now, <a href="ways-to-give.html#monthly">Club 100 and our
+        other monthly giving levels</a> are open.</p>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<!-- Sticky mobile donate -->
+<div class="mobile-donate">
+  <a class="btn btn--donate btn--block btn--lg" href="ways-to-give.html" data-donate>Donate</a>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+
+    <div class="footer__help">
+      <h3>Need help now?</h3>
+      <ul>
+        <li><strong><a href="tel:988">988</a></strong> — Suicide &amp; Crisis Lifeline. Call or text, 24/7.</li>
+        <li><strong><a href="tel:18006624357">1-800-662-4357</a></strong> — SAMHSA National Helpline. Free, confidential treatment referrals, 24/7.</li>
+        <li><strong><a href="tel:211">211</a></strong> — Florida 211. Local treatment, housing, and food assistance.</li>
+        <li>If someone is overdosing right now, call <strong><a href="tel:911">911</a></strong>. Florida's Good Samaritan law protects people who call for help.</li>
+      </ul>
+    </div>
+
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <img src="assets/img/hope-logo.webp" alt="" width="180" height="88">
+        <p>
+          The Flagler County Drug Court Foundation supports and promotes the Flagler County
+          drug court program through community engagement, advocacy, and education.
+        </p>
+        <p><strong>HOPE</strong> — Helping Our Participants Excel.</p>
+      </div>
+
+      <div>
+        <h3>Pages</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About us</a></li>
+          <li><a href="drug-court.html">How drug court works</a></li>
+          <li><a href="narcan.html">Narcan training</a></li>
+          <li><a href="podcast.html">The Road to Recovery podcast</a></li>
+          <li><a href="events.html">Events calendar</a></li>
+          <li><a href="ways-to-give.html">Ways to give</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="volunteer.html">Volunteer sign-up</a></li>
+          <li><a href="members.html">Membership and member sign-in</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Give</h3>
+        <ul>
+          <li><a href="ways-to-give.html" data-donate>Donate online</a></li>
+          <li><a href="ways-to-give.html#monthly">Monthly giving (Club 100)</a></li>
+          <li><a href="ways-to-give.html#business">Business sponsorship</a></li>
+          <li><a href="ways-to-give.html#mail">Give by mail</a></li>
+          <li><a href="volunteer.html">Volunteer</a></li>
+          <li><a href="members.html">Become a member (free)</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Contact</h3>
+        <ul>
+          <li>The Flagler County Drug Court Foundation<br>55 Black Alder Dr<br>Palm Coast, FL 32137</li>
+          <li><strong><a href="tel:+14018646997">(401) 864-6997</a></strong></li>
+          <li><strong><a href="mailto:fcdcfoundation01@gmail.com">fcdcfoundation01@gmail.com</a></strong></li>
+          <li><a href="https://www.facebook.com/fcdcfinc/" rel="noopener">Find us on Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <div class="footer__meta">
+        <span>EIN 27-1349987</span>
+        <span>501(c)(3) nonprofit</span>
+        <span>Established 2009</span>
+      </div>
+
+      <p class="footer__disclosure">
+        A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE
+        DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE 1-800-HELP-FLA (435-7352) WITHIN THE
+        STATE OR AT <a href="https://www.FloridaConsumerHelp.com" rel="noopener">www.FloridaConsumerHelp.com</a>.
+        REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.
+      </p>
+
+      <p class="footer__disclosure mt-5">
+        &copy; <span data-year>2026</span> Flagler County Drug Court Foundation. All contributions
+        are tax deductible to the extent allowed by law.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/donate-config.js"></script>
+<script src="js/main.js?v=20261215b" defer></script>
+<script src="js/members.js?v=20261215b" defer></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Membership</p>
+      <h1>Become a member.</h1>
+      <p>Members are the people we call on. Join free, tell us which events you can help at, and pick the hours that suit you.</p>
+    </div>
+  </section>
+
+  <div class="spacer-bar" aria-hidden="true"></div>
+
+  <!-- ============================ ACCOUNT ============================ -->
+  <section class="section" aria-label="Your membership" data-members>
+    <div class="container">
+
+      <noscript>
+        <div class="callout callout--gold">
+          <p class="mb-0">Joining and signing in need JavaScript. If you would rather not turn it on,
+          <a href="contact.html?subject=volunteer">send us a message</a> and we will sign you up by hand.</p>
+        </div>
+      </noscript>
+
+      <!-- signed out -->
+      <div id="m-out" hidden>
+        <div class="grid grid--2 m-cards">
+
+          <div class="card">
+            <h2>Join free</h2>
+            <form class="form" id="join-form" method="post" action="members.html" novalidate>
+              <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <div class="field">
+                <label for="join-name">Your name <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="join-name" name="name" required autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="join-email">Your email <span class="req" aria-hidden="true">*</span></label>
+                <input type="email" id="join-email" name="email" required autocomplete="email" inputmode="email">
+              </div>
+              <div class="field">
+                <label for="join-phone">Phone <span style="font-weight:400;color:var(--color-text-muted)">(optional)</span></label>
+                <input type="tel" id="join-phone" name="phone" autocomplete="tel" inputmode="tel">
+                <p class="field__help">So we can reach you on the day if plans change.</p>
+              </div>
+              <div class="field">
+                <label for="join-password">Choose a password <span class="req" aria-hidden="true">*</span></label>
+                <input type="password" id="join-password" name="password" required minlength="10" autocomplete="new-password">
+                <p class="field__help">At least 10 characters.</p>
+              </div>
+              <button class="btn btn--primary btn--lg" type="submit" disabled>Join free</button>
+              <p class="form__status" role="status" hidden></p>
+              <p class="field__help">Only the Foundation's two administrators can see your name, email and phone.
+              Other members and visitors never do, and we do not add anyone to a mailing list.</p>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Already a member? Sign in</h2>
+            <form class="form" id="signin-form" method="post" action="members.html" novalidate>
+              <div class="field">
+                <label for="signin-email">Your email</label>
+                <input type="email" id="signin-email" name="email" required autocomplete="username" inputmode="email">
+              </div>
+              <div class="field">
+                <label for="signin-password">Your password</label>
+                <input type="password" id="signin-password" name="password" required autocomplete="current-password">
+              </div>
+              <button class="btn btn--primary btn--lg" type="submit" disabled>Sign in</button>
+              <p class="form__status" role="status" hidden></p>
+            </form>
+            <p><button class="btn-link" type="button" id="forgot-toggle">Forgot my password</button></p>
+            <form class="form" id="forgot-form" method="post" action="members.html" novalidate hidden>
+              <div class="field">
+                <label for="forgot-email">Your email</label>
+                <input type="email" id="forgot-email" name="email" required autocomplete="username" inputmode="email">
+                <p class="field__help">We will email you a link to choose a new password.</p>
+              </div>
+              <button class="btn btn--outline" type="submit" disabled>Email me the link</button>
+              <p class="form__status" role="status" hidden></p>
+            </form>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- the link in the "choose a password" email lands here -->
+      <div id="m-reset" hidden>
+        <div class="card narrow">
+          <h2>Choose a password</h2>
+          <form class="form" id="reset-form" method="post" action="members.html" novalidate>
+            <div class="field">
+              <label for="reset-password">New password</label>
+              <input type="password" id="reset-password" name="password" required minlength="10" autocomplete="new-password">
+              <p class="field__help">At least 10 characters.</p>
+            </div>
+            <div class="field">
+              <label for="reset-password2">Type it once more</label>
+              <input type="password" id="reset-password2" name="password2" required minlength="10" autocomplete="new-password">
+            </div>
+            <button class="btn btn--primary btn--lg" type="submit" disabled>Save my password</button>
+            <p class="form__status" role="status" hidden></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- signed in: filled in by js/members.js -->
+      <div id="m-in" hidden></div>
+      <div id="m-admin" class="m-admin" hidden></div>
+
+    </div>
+  </section>
+
+  <!-- ============================ TIERS ============================ -->
+  <section class="section section--tint" aria-labelledby="tiers-heading" id="tiers">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="tiers-heading">Four ways to be a member</h2>
+        <p class="lede">Every membership does exactly the same things. The free one is a real membership, not a trial.
+        The others are for people who also want to give a little each month.</p>
+      </div>
+
+      <div class="grid grid--4">
+        <div class="tier">
+          <p class="tier__buys">Member</p>
+          <p class="tier__amount">Free</p>
+          <p>Say you can help at an event, pick your hours on the volunteer sign-up sheets, and see what you signed up for.</p>
+        </div>
+        <div class="tier">
+          <p class="tier__buys">Member</p>
+          <p class="tier__amount">$5 <span class="tier__per">a month</span></p>
+          <p>Everything in the free membership. Your $60 a year is about the price of one Narcan kit.</p>
+        </div>
+        <div class="tier">
+          <p class="tier__buys">Member</p>
+          <p class="tier__amount">$10 <span class="tier__per">a month</span></p>
+          <p>Everything in the free membership. Your $120 a year is about the price of two Narcan kits.</p>
+        </div>
+        <div class="tier">
+          <p class="tier__buys">Member</p>
+          <p class="tier__amount">$20 <span class="tier__per">a month</span></p>
+          <p>Everything in the free membership. Your $240 a year is about what it costs to get one driver's license reinstated.</p>
+        </div>
+      </div>
+
+      <div class="callout mt-6">
+        <p class="mb-0"><strong>The $5, $10 and $20 memberships open soon.</strong> Join free today and you can move up
+        when they do. If you would like to give monthly right now, <a href="ways-to-give.html#monthly">Club 100 and our
+        other monthly giving levels</a> are open.</p>
+      </div>
+    </div>
+  </section>
+

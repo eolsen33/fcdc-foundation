@@ -30,7 +30,7 @@ SITE = "https://fcdcfoundation.org"
 # Bumped whenever css/style.css changes. Hostinger serves assets with a long
 # max-age, so without a fresh URL a deploy reaches returning visitors as new
 # markup against a week-old stylesheet — which renders as an unstyled page.
-ASSET_V = "20261215"
+ASSET_V = "20261215b"
 
 NAV = [
     ("index.html", "Home"),
@@ -150,6 +150,9 @@ def foot(page):
     # Only the events page needs the calendar script.
     cal = ('\n<script src="js/calendar.js?v=%s" defer></script>' % ASSET_V
            if page == "events.html" else "")
+    # Membership and volunteer sign-up have their own script.
+    if page in ("members.html", "volunteer.html"):
+        cal = '\n<script src="js/members.js?v=%s" defer></script>' % ASSET_V
     footer_nav = "\n".join(
         '          <li><a href="{h}">{l}</a></li>'.format(h=h, l=FOOTER_NAV_LABELS[h])
         for h, _ in NAV
@@ -189,6 +192,8 @@ def foot(page):
         <h3>Pages</h3>
         <ul>
 {footer_nav}
+          <li><a href="volunteer.html">Volunteer sign-up</a></li>
+          <li><a href="members.html">Membership and member sign-in</a></li>
         </ul>
       </div>
 
@@ -199,7 +204,8 @@ def foot(page):
           <li><a href="ways-to-give.html#monthly">Monthly giving (Club 100)</a></li>
           <li><a href="ways-to-give.html#business">Business sponsorship</a></li>
           <li><a href="ways-to-give.html#mail">Give by mail</a></li>
-          <li><a href="contact.html">Volunteer</a></li>
+          <li><a href="volunteer.html">Volunteer</a></li>
+          <li><a href="members.html">Become a member (free)</a></li>
         </ul>
       </div>
 

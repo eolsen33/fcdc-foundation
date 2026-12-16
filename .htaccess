@@ -56,10 +56,11 @@ RedirectMatch 404 ^/\.(gitignore|env|DS_Store)
 # to prove nothing is blocked. If you add a third-party script, font, embed, form target or API
 # host to the site, ADD IT HERE TOO or browsers will silently block it.
 # Tooling: /Volumes/External 1/DevStorage/audit-tools/csp/ (csp-probe.mjs verify ...)
+# https://fcdcdb.ericolsen.studio = the member database (js/members.js: membership + volunteer sign-up).
 # Not allowed until they are switched on: Web3Forms (js/main.js web3formsKey) needs
 # https://api.web3forms.com in connect-src; Zeffy (js/donate-config.js ZEFFY_SLUG) needs
 # https://www.zeffy.com in frame-src.
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co; frame-src https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; frame-ancestors 'self'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://fcdcdb.ericolsen.studio; frame-src https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; frame-ancestors 'self'; upgrade-insecure-requests"
 </IfModule>
 # <<< Content-Security-Policy
