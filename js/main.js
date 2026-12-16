@@ -360,6 +360,26 @@
     pop.addEventListener('click', function (e) { if (e.target === pop) pop.close(); });
   }
 
+  /* --------------------------------------------------- visitor counter */
+  // One anonymous "this page was viewed" note to our own server (hit.php): the page
+  // path and the site the visitor came from. No cookies, no third party.
+  // Open any page with ?nocount=1 once to leave this browser out of the numbers
+  // (?nocount=0 puts it back).
+  (function () {
+    try {
+      var m = /[?&]nocount=([01])/.exec(location.search);
+      if (m) localStorage.setItem('fcdc_nocount', m[1]);
+      if (localStorage.getItem('fcdc_nocount') === '1') return;
+    } catch (e) {}
+    if (navigator.webdriver || location.hostname !== 'fcdcfoundation.org') return;
+    var note = JSON.stringify({ p: location.pathname, r: document.referrer });
+    try {
+      if (!navigator.sendBeacon || !navigator.sendBeacon('/hit.php', note)) {
+        fetch('/hit.php', { method: 'POST', body: note, keepalive: true }).catch(function () {});
+      }
+    } catch (e) {}
+  })();
+
   /* ------------------------------------------------------ current year */
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = String(new Date().getFullYear());
