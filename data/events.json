@@ -77,6 +77,18 @@
       "popupText": "Have lunch or dinner at Texas Roadhouse in Palm Coast, dine in or to go. Ask your server for a paper receipt, and drop it in the Dine to Donate box as you leave. They give 10% of your food purchase to the Foundation."
     },
     {
+      "title": "Save the date — details coming soon",
+      "start": "2027-01-22",
+      "time": "1:00–3:00 pm",
+      "location": "County office building",
+      "kind": "community",
+      "summary": "Hold Friday, January 22, from 1 to 3 pm. We will post what this one is and how to take part as soon as it is settled.",
+      "link": "contact.html?subject=general",
+      "linkText": "Ask about this one",
+      "needsConfirming": true,
+      "confirmText": "This is a placeholder. The date, time and place are set; the rest is still being worked out."
+    },
+    {
       "title": "Clean for a Cause — Caliber Car Wash",
       "start": "2027-02-12",
       "end": "2027-02-14",
