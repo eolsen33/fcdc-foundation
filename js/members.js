@@ -279,7 +279,9 @@
             vAdmin.appendChild(el('p', { class: 'm-sub' }, [
               el('a', { href: 'volunteer.html?e=' + encodeURIComponent(r.event_id), text: r.title || r.event_id }),
               ' · ' + (r.date ? niceDate(r.date) : 'date to be announced') + ' · ' + plural(r.people.length, 'person', 'people')]));
-            vAdmin.appendChild(peopleList(r.people));
+            vAdmin.appendChild(peopleList(r.people.map(function (p) {
+              return Object.assign({}, p, { when: p.hours && p.hours.length ? p.hours.map(function (h) { return span(h.slice(0, 5), h.slice(6)); }).join(', ') : '' });
+            })));
           });
         }
 
@@ -332,6 +334,7 @@
         el('strong', { text: p.name }),
         p.email ? el('a', { href: 'mailto:' + p.email, text: p.email }) : null,
         p.phone ? el('a', { href: 'tel:' + p.phone.replace(/[^0-9+]/g, ''), text: p.phone }) : null,
+        p.when ? el('span', { class: 'm-people__when', text: p.when }) : null,
         p.note ? el('em', { text: '“' + p.note + '”' }) : null
       ]);
       if (onRemove) {
@@ -387,13 +390,22 @@
           else if (i.sheet && i.open && i.filled >= i.needed && i.needed > 0) chip = el('p', { class: 'v-chip', text: 'Every time slot is filled' });
           else if (i.sheet && i.open) chip = el('p', { class: 'v-chip v-chip--need', text: plural(i.needed - i.filled, 'volunteer spot', 'volunteer spots') + ' still open' });
           else if (i.sheet) chip = el('p', { class: 'v-chip', text: 'Sign-up sheet not open yet (admins only)' });
+          else if (e.hours) {
+            var hrs = 0, bare = 0, cv = i.coverage || {};
+            for (var hm = mins(e.hours[0]); hm < mins(e.hours[1]); hm += 60) {
+              var he = Math.min(hm + 60, mins(e.hours[1]));
+              hrs++;
+              if (!cv[('0' + Math.floor(hm / 60)).slice(-2) + ':' + ('0' + (hm % 60)).slice(-2) + '-' + ('0' + Math.floor(he / 60)).slice(-2) + ':' + ('0' + (he % 60)).slice(-2)]) bare++;
+            }
+            chip = el('p', { class: 'v-chip', text: bare === hrs ? 'No volunteers yet' : (bare ? plural(bare, 'hour still needs', 'hours still need') + ' someone' : 'Every hour has a volunteer') });
+          }
           grid.appendChild(el('div', { class: 'card v-card' }, [
             el('h3', { text: e.title }),
             el('p', { class: 'evt__when', text: whenLine(e) }),
             e.location ? el('p', { class: 'evt__where', text: e.location }) : null,
             chip,
             el('a', { class: 'btn ' + (i.sheet && i.open && !i.mine ? 'btn--primary' : 'btn--outline'), href: 'volunteer.html?e=' + encodeURIComponent(e.id),
-              text: i.mine || i.rsvp_mine ? 'See my sign-up' : (i.sheet && i.open ? 'Pick a time slot' : 'I can help at this one') })
+              text: i.mine || i.rsvp_mine ? 'See my sign-up' : (i.sheet && i.open ? 'Pick a time slot' : (e.hours ? 'Pick my hours' : 'I can help at this one')) })
           ]));
         });
         vRoot.appendChild(grid);
@@ -434,42 +446,178 @@
         if (data.admin) vRoot.appendChild(editorBlock(sheet));
       }
 
-      /* ---- "I can help" ---- */
+      /* ---- "I can help" ----
+         An event with set hours (ev.hours, from its time on the calendar) asks WHICH
+         hours, and shows who is already coming when, so the gaps are plain to see.
+         Events without hours yet, or with a sign-up sheet, get the simple yes. */
+      function hourSegs() {
+        if (!e.hours) return [];
+        function hhmm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+        var out = [], end = mins(e.hours[1]);
+        for (var m = mins(e.hours[0]); m < end; m += 60) out.push(hhmm(m) + '-' + hhmm(Math.min(m + 60, end)));
+        return out;
+      }
+      // ["14:00-15:00","15:00-16:00","18:00-19:00"] -> "2 pm to 4 pm, 6 pm to 7 pm"
+      function hoursText(hours) {
+        var runs = [];
+        hours.slice().sort().forEach(function (h) {
+          var a = h.slice(0, 5), b = h.slice(6), last = runs[runs.length - 1];
+          if (last && last[1] === a) last[1] = b; else runs.push([a, b]);
+        });
+        return runs.map(function (r) { return span(r[0], r[1]); }).join(', ');
+      }
+
       function rsvpBlock(sheet) {
         var r = data.rsvp, box = el('section', { class: 'v-block' });
-        box.appendChild(el('h3', { text: sheet && sheet.slots.length ? 'Not sure of your time yet?' : 'Can you help at this one?' }));
+        var hasSheet = !!(sheet && sheet.slots.length);
+        var segs = hasSheet ? [] : hourSegs();
         var others = r.count - (r.mine ? 1 : 0);
-        if (r.mine) {
-          box.appendChild(el('p', {}, [el('strong', { text: 'You said you can help. Thank you.' }),
-            others > 0 ? ' So ' + (others === 1 ? 'has 1 other person.' : 'have ' + others + ' other people.') : '']));
-          var undo = el('button', { class: 'btn btn--outline', type: 'button', text: 'I can no longer make it' });
-          undo.addEventListener('click', function () { undo.disabled = true; act(api('DELETE', '/api/fcdc/rsvps/' + r.mine)); });
-          box.appendChild(undo);
-        } else {
-          box.appendChild(el('p', { text: (sheet && sheet.slots.length
-            ? 'Tell us you can help and we will fit you in where we need hands.'
-            : 'Tell us you can help. We will be in touch as the plans for the day come together.')
-            + (r.count ? ' ' + (r.count === 1 ? '1 person has' : r.count + ' people have') + ' said yes so far.' : '') }));
+
+        /* ---- by the hour ---- */
+        if (segs.length) {
+          var cov = r.coverage || {};
+          var bare = segs.filter(function (s) { return !cov[s]; }).length;
+          box.appendChild(el('h3', { text: 'Which hours can you help?' }));
+          box.appendChild(el('p', { text: (r.count
+            ? plural(r.count, 'volunteer', 'volunteers') + ' so far. ' + (bare ? plural(bare, 'hour still has', 'hours still have') + ' nobody.' : 'Every hour has someone, and more hands are welcome.')
+            : 'Nobody has signed up yet. Be the first.')
+            + (data.admin ? '' : ' Names are private: only the Foundation’s administrators see who is coming.') }));
+          box.appendChild(coverMap(segs, r));
+
+          var picks = el('div', { class: 'v-hours', role: 'group', 'aria-label': 'Hours you can help' });
+          segs.forEach(function (s) {
+            var n = cov[s] || 0, id = 'hr-' + s.replace(/[^0-9]/g, '');
+            var box2 = el('input', { type: 'checkbox', id: id, value: s, checked: r.mine_hours.indexOf(s) >= 0, disabled: !data.signed_in });
+            picks.appendChild(el('label', { class: 'v-hour' + (n ? '' : ' is-bare'), for: id }, [
+              box2,
+              el('span', { class: 'v-hour__when', text: span(s.slice(0, 5), s.slice(6)) }),
+              el('span', { class: 'v-hour__n', text: n ? plural(n, 'volunteer', 'volunteers') : 'Nobody yet' })
+            ]));
+          });
+          box.appendChild(picks);
+
           if (data.signed_in) {
-            var note = el('input', { type: 'text', id: 'rsvp-note', maxlength: '200', placeholder: 'For example: I can bring a folding table' });
-            var yes = el('button', { class: 'btn btn--primary', type: 'button', text: 'I can help' });
-            yes.addEventListener('click', function () {
-              yes.disabled = true;
-              act(api('POST', '/api/fcdc/rsvps', { event_id: e.id, title: e.title, date: e.start || '', note: note.value }));
+            var note = el('input', { type: 'text', id: 'rsvp-note', maxlength: '200', value: r.mine_note || '', placeholder: 'For example: I can bring a folding table' });
+            var save = el('button', { class: 'btn btn--primary', type: 'button', text: r.mine ? 'Save my hours' : 'Count me in' });
+            save.addEventListener('click', function () {
+              var hours = [].filter.call(picks.querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; });
+              save.disabled = true;
+              act(api('POST', '/api/fcdc/rsvps', { event_id: e.id, title: e.title, date: e.start || '', note: note.value, hours: hours }));
             });
+            box.appendChild(el('p', { class: 'field__help', text: 'Tick every hour you can be there. Not sure of your hours yet? Leave them unticked and we will ask you.' }));
             box.appendChild(el('div', { class: 'field v-note' }, [el('label', { for: 'rsvp-note', text: 'Anything we should know? (optional)' }), note]));
-            box.appendChild(yes);
+            var row = el('p', { class: 'btn-row' }, [save]);
+            if (r.mine) {
+              var undo = el('button', { class: 'btn btn--outline', type: 'button', text: 'I can no longer make it' });
+              undo.addEventListener('click', function () { undo.disabled = true; act(api('DELETE', '/api/fcdc/rsvps/' + r.mine)); });
+              row.appendChild(undo);
+            }
+            box.appendChild(row);
+            if (r.mine) box.appendChild(el('p', { class: 'v-slot__you', text: r.mine_hours.length
+              ? 'You are down for ' + hoursText(r.mine_hours) + '. Thank you.'
+              : 'You said you can help, hours to be worked out. Thank you.' }));
           } else {
-            box.appendChild(el('a', { class: 'btn btn--outline', href: joinLink(e), text: 'Join free or sign in to say yes' }));
+            box.appendChild(el('p', {}, [el('a', { class: 'btn btn--primary', href: joinLink(e), text: 'Join free or sign in to pick your hours' })]));
           }
         }
+
+        /* ---- the simple yes ---- */
+        else {
+          box.appendChild(el('h3', { text: hasSheet ? 'Not sure of your time yet?' : 'Can you help at this one?' }));
+          if (r.mine) {
+            box.appendChild(el('p', {}, [el('strong', { text: 'You said you can help. Thank you.' }),
+              others > 0 ? ' So ' + (others === 1 ? 'has 1 other person.' : 'have ' + others + ' other people.') : '']));
+            var undo2 = el('button', { class: 'btn btn--outline', type: 'button', text: 'I can no longer make it' });
+            undo2.addEventListener('click', function () { undo2.disabled = true; act(api('DELETE', '/api/fcdc/rsvps/' + r.mine)); });
+            box.appendChild(undo2);
+          } else {
+            box.appendChild(el('p', { text: (hasSheet
+              ? 'Tell us you can help and we will fit you in where we need hands.'
+              : 'Tell us you can help. We will be in touch as the plans for the day come together.')
+              + (r.count ? ' ' + (r.count === 1 ? '1 person has' : r.count + ' people have') + ' said yes so far.' : '') }));
+            if (data.signed_in) {
+              var note2 = el('input', { type: 'text', id: 'rsvp-note', maxlength: '200', placeholder: 'For example: I can bring a folding table' });
+              var yes = el('button', { class: 'btn btn--primary', type: 'button', text: 'I can help' });
+              yes.addEventListener('click', function () {
+                yes.disabled = true;
+                act(api('POST', '/api/fcdc/rsvps', { event_id: e.id, title: e.title, date: e.start || '', note: note2.value }));
+              });
+              box.appendChild(el('div', { class: 'field v-note' }, [el('label', { for: 'rsvp-note', text: 'Anything we should know? (optional)' }), note2]));
+              box.appendChild(yes);
+            } else {
+              box.appendChild(el('a', { class: 'btn btn--outline', href: joinLink(e), text: 'Join free or sign in to say yes' }));
+            }
+          }
+        }
+
         if (data.admin && r.people && r.people.length) {
-          box.appendChild(el('p', { class: 'm-sub v-adminonly', text: 'Who said yes (admins only):' }));
-          box.appendChild(peopleList(r.people, function (p) {
+          box.appendChild(el('p', { class: 'm-sub v-adminonly', text: 'Who is coming (admins only):' }));
+          box.appendChild(peopleList(r.people.map(function (p) {
+            return Object.assign({}, p, { when: segs.length ? (p.hours && p.hours.length ? hoursText(p.hours) : 'hours not picked yet') : '' });
+          }), function (p) {
             if (window.confirm('Take ' + p.name + ' off the list for this event?')) act(api('DELETE', '/api/fcdc/rsvps/' + p.rsvp));
           }));
         }
         return box;
+      }
+
+      /* Who is coming when, for an event people RSVP to by the hour: one line per
+         volunteer (a name for admins, "Volunteer" or "You" for everyone else), and under
+         it a count for every hour, red where nobody has signed up. */
+      function coverMap(segs, r) {
+        var lo = mins(segs[0].slice(0, 5)), hi = mins(segs[segs.length - 1].slice(6));
+        var total = Math.max(60, hi - lo);
+        function pct(m) { return ((m - lo) / total * 100).toFixed(3) + '%'; }
+        function wid(a, b) { return ((b - a) / total * 100).toFixed(3) + '%'; }
+        var cov = r.coverage || {};
+        var lanes = [];
+        if (r.people) r.people.forEach(function (p) { lanes.push({ text: p.name, cls: 'is-taken', hours: p.hours || [] }); });
+        else {
+          if (r.mine) lanes.push({ text: 'You', cls: 'is-me', hours: r.mine_hours });
+          (r.others || []).forEach(function (h) { lanes.push({ text: 'Volunteer', cls: 'is-taken', hours: h }); });
+        }
+        lanes = lanes.map(function (l) { return Object.assign(l, { hours: l.hours.filter(function (h) { return segs.indexOf(h) >= 0; }) }); })
+          .filter(function (l) { return l.hours.length; });
+
+        var map = el('div', { class: 'tm', role: 'img', 'aria-label': 'Volunteers by hour: ' + segs.map(function (s) {
+          return span(s.slice(0, 5), s.slice(6)) + ', ' + (cov[s] ? plural(cov[s], 'volunteer', 'volunteers') : 'nobody yet'); }).join('; ') + '.' });
+        var inner = el('div', { class: 'tm__in', style: 'min-width:' + Math.max(300, segs.length * 56) + 'px' });
+        map.appendChild(inner);
+
+        var axis = el('div', { class: 'tm__axis', 'aria-hidden': 'true' });
+        var marks = segs.map(function (s) { return mins(s.slice(0, 5)); }).concat([hi]);
+        var skip = marks.length > 9 ? 2 : 1;
+        marks.forEach(function (t, i) {
+          if (i % skip && i !== marks.length - 1) return;
+          var hh = ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + (t % 60)).slice(-2);
+          axis.appendChild(el('span', { style: 'left:' + pct(t), class: i === marks.length - 1 ? 'is-last' : (i === 0 ? 'is-first' : ''), text: clock(hh).replace(' ', '') }));
+        });
+        inner.appendChild(axis);
+
+        var body = el('div', { class: 'tm__body', 'aria-hidden': 'true' });
+        marks.forEach(function (t) { body.appendChild(el('i', { class: 'tm__grid', style: 'left:' + pct(t) })); });
+        if (!lanes.length) body.appendChild(el('p', { class: 'tm__empty', text: 'No hours picked yet' }));
+        lanes.slice(0, 40).forEach(function (l) {
+          var lane = el('div', { class: 'tm__lane' }), runs = [];
+          l.hours.slice().sort().forEach(function (h) {
+            var a = mins(h.slice(0, 5)), b = mins(h.slice(6)), last = runs[runs.length - 1];
+            if (last && last[1] === a) last[1] = b; else runs.push([a, b]);
+          });
+          runs.forEach(function (run) {
+            lane.appendChild(el('span', { class: 'tm__bar ' + l.cls, style: 'left:' + pct(run[0]) + ';width:' + wid(run[0], run[1]), title: l.text, text: l.text }));
+          });
+          body.appendChild(lane);
+        });
+        inner.appendChild(body);
+
+        var head = el('div', { class: 'tm__head', 'aria-hidden': 'true' });
+        segs.forEach(function (s) {
+          var a = mins(s.slice(0, 5)), b = mins(s.slice(6)), n = cov[s] || 0;
+          head.appendChild(el('span', { class: n ? 'is-full' : 'is-none', style: 'left:' + pct(a) + ';width:' + wid(a, b), text: String(n) }));
+        });
+        inner.appendChild(el('p', { class: 'tm__headlabel', 'aria-hidden': 'true', text: 'Volunteers each hour (red = nobody yet)' }));
+        inner.appendChild(head);
+        return el('div', { class: 'tm-wrap' }, [map]);
       }
 
       /* ---- the sign-up sheet: time map + slots ---- */

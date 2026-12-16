@@ -47,6 +47,50 @@ def _parse(d):
     return datetime.date.fromisoformat(d) if d else None
 
 
+_TIME_RANGE = re.compile(
+    r"^\s*(noon|midnight|\d{1,2})(?::(\d\d))?\s*(am|pm)?\s*[\u2013\u2014-]\s*"
+    r"(noon|midnight|\d{1,2})(?::(\d\d))?\s*(am|pm)?\s*$", re.I)
+
+
+def volunteer_hours(ev):
+    """["14:00", "20:00"]: the stretch of the day volunteers can sign up for by the hour.
+
+    Taken from ``volunteerHours`` ("HH:MM-HH:MM") when an event sets it, otherwise read
+    from ``time`` when that is a plain range such as "2:00–8:00 pm" or "Noon–3:00 pm".
+    None when there is no usable range (no time yet, or a multi-day event)."""
+    explicit = ev.get("volunteerHours")
+    if explicit:
+        m = re.fullmatch(r"([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)", explicit)
+        assert m and explicit[:5] < explicit[6:], "volunteerHours must be HH:MM-HH:MM: %r" % explicit
+        return [explicit[:5], explicit[6:]]
+    if ev.get("end") and ev.get("end") != ev.get("start"):
+        return None
+    m = _TIME_RANGE.match(ev.get("time") or "")
+    if not m:
+        return None
+
+    def minutes(word, mm, mer):
+        if word.lower() == "noon":
+            return 12 * 60
+        if word.lower() == "midnight":
+            return 0
+        h = int(word)
+        if not 1 <= h <= 12 or not mer:
+            return None
+        return (h % 12 + (12 if mer.lower() == "pm" else 0)) * 60 + int(mm or 0)
+
+    end = minutes(m.group(4), m.group(5), m.group(6))
+    if end is None:
+        return None
+    # "2:00–8:00 pm": the start borrows the end's am/pm unless that puts it after the end
+    start = minutes(m.group(1), m.group(2), m.group(3) or m.group(6))
+    if start is not None and start >= end and not m.group(3):
+        start = minutes(m.group(1), m.group(2), "am")
+    if start is None or start >= end:
+        return None
+    return ["%02d:%02d" % divmod(start, 60), "%02d:%02d" % divmod(end, 60)]
+
+
 def _expand(ev):
     """One entry per occurrence. ``repeat: "first-friday"`` becomes the first Friday
     of every month from ``start`` through ``until``, minus any dates in ``skip``."""
@@ -94,6 +138,7 @@ def load(root):
             "popupText": ev.get("popupText"),
             "popupUntil": ev.get("popupUntil"),
             "series": ev.get("_series"),
+            "hours": volunteer_hours(ev),
             "id": "event-" + slugify(ev["title"]) + (("-" + ev["start"]) if ev.get("_series") else ""),
         })
     out.sort(key=lambda e: (e["start"] is None, e["start"] or datetime.date.max))
@@ -340,7 +385,7 @@ def data_script(events):
         "end": (e["end"] or e["start"]).isoformat() if e["start"] else None,
         "time": e["time"], "when": when_text(e), "location": e["location"],
         "kind": e["kind"], "needsConfirming": e["needsConfirming"],
-        "mapUrl": e["mapUrl"],
+        "mapUrl": e["mapUrl"], "hours": e["hours"],
     } for e in events]
     body = json.dumps(payload, indent=2).replace("</", "<\\/")
     return ('  <script type="application/json" id="fcdc-events-data">\n'

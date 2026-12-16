@@ -30,7 +30,7 @@ SITE = "https://fcdcfoundation.org"
 # Bumped whenever css/style.css changes. Hostinger serves assets with a long
 # max-age, so without a fresh URL a deploy reaches returning visitors as new
 # markup against a week-old stylesheet — which renders as an unstyled page.
-ASSET_V = "20261215b"
+ASSET_V = "20261215c"
 
 NAV = [
     ("index.html", "Home"),
@@ -138,7 +138,7 @@ def head(page, meta):
       </ul>
     </nav>
 
-    <a class="btn btn--donate header-donate" href="ways-to-give.html" data-donate>Donate</a>
+    <a class="btn btn--donate header-donate" href="members.html">Become a member</a>
   </div>
 </header>
 
@@ -162,7 +162,7 @@ def foot(page):
 
 <!-- Sticky mobile donate -->
 <div class="mobile-donate">
-  <a class="btn btn--donate btn--block btn--lg" href="ways-to-give.html" data-donate>Donate</a>
+  <a class="btn btn--donate btn--block btn--lg" href="members.html">Become a member</a>
 </div>
 
 <footer class="site-footer">

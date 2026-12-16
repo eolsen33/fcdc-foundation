@@ -1358,3 +1358,27 @@ td[aria-current="date"].is-active .cal__num { color: var(--color-on-primary); }
 .v-quick .v-row { border: 0; }
 .v-check { display: flex; gap: var(--sp-3); align-items: center; }
 .v-check label { font-weight: 600; }
+
+/* ---- RSVP by the hour ---- */
+.v-hours { display: grid; gap: var(--sp-2); margin: var(--sp-5) 0 var(--sp-3); max-width: 34rem; }
+.v-hour {
+  display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: var(--sp-2) var(--sp-4);
+  border: 2px solid var(--color-border-strong); border-radius: var(--radius); background: #fff; cursor: pointer;
+}
+.v-hour input { width: 22px; height: 22px; flex: none; accent-color: var(--hope-purple-700); }
+.v-hour__when { font-family: var(--font-head); font-weight: 600; }
+.v-hour__n { margin-left: auto; font-size: var(--fs-sm); color: var(--color-text-muted); text-align: right; }
+.v-hour.is-bare { border-color: #E2A5AB; background: #FDF4F5; }
+.v-hour.is-bare .v-hour__n { color: #8f1a25; font-weight: 600; }
+.v-hour:has(input:checked) { border-color: #1E7A4D; background: #F3FAF6; }
+.v-hour:has(input:focus-visible) { outline: 3px solid rgba(115,89,222,.45); outline-offset: 2px; }
+.v-hour:has(input:disabled) { cursor: default; }
+.tm__empty { margin: var(--sp-3) 0; font-size: var(--fs-sm); color: var(--color-text-muted); position: relative; }
+.m-people__when { font-weight: 600; color: var(--hope-purple-800); }
+.header-donate { white-space: nowrap; }
+/* The longer header button needs the room back just above the desktop breakpoint. */
+@media (min-width: 1100px) and (max-width: 1259px) {
+  .site-nav ul { gap: 0; }
+  .site-nav a { padding-left: var(--sp-2); padding-right: var(--sp-2); }
+  .header-donate { margin-left: var(--sp-2); padding-left: var(--sp-4); padding-right: var(--sp-4); font-size: var(--fs-sm); }
+}
