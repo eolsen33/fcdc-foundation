@@ -336,6 +336,8 @@
       track.setAttribute('role', 'group');
       track.setAttribute('aria-roledescription', 'slideshow');
       slides.forEach(function (li) { li.setAttribute('role', 'group'); li.setAttribute('aria-roledescription', 'slide'); });
+      // Past events stay in the track but hidden: they must not be list items inside a role=group parent.
+      Array.prototype.forEach.call(track.children, function (li) { if (slides.indexOf(li) < 0) li.setAttribute('role', 'none'); });
       shell.classList.add('is-ready');
 
       // Keep the count/dots in step with finger swipes and trackpad scrolls.

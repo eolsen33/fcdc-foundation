@@ -301,7 +301,7 @@
           adm.addEventListener('change', function () {
             var make = adm.checked;
             if (make && !window.confirm('Make ' + m.name + ' an admin? Admins can see every volunteer’s name, email and phone.')) { adm.checked = false; return; }
-            api('POST', '/api/fcdc/admin/members/' + m.id, { role: make ? 'admin' : 'member' }).catch(function (err) { window.alert(err.message); adm.checked = !make; });
+            api('POST', '/api/fcdc/admin/members/' + m.id, { role: make ? 'admin' : 'member' }).then(function (r) { if (r && r.note) window.alert(r.note); }).catch(function (err) { window.alert(err.message); adm.checked = !make; });
           });
           var rm = el('button', { class: 'btn-link btn-link--danger', type: 'button', text: 'Remove', hidden: m.id === me.id });
           rm.addEventListener('click', function () {
@@ -400,7 +400,7 @@
             chip = el('p', { class: 'v-chip', text: bare === hrs ? 'No volunteers yet' : (bare ? plural(bare, 'hour still needs', 'hours still need') + ' someone' : 'Every hour has a volunteer') });
           }
           grid.appendChild(el('div', { class: 'card v-card' }, [
-            el('h3', { text: e.title }),
+            el('h2', { text: e.title }),
             el('p', { class: 'evt__when', text: whenLine(e) }),
             e.location ? el('p', { class: 'evt__where', text: e.location }) : null,
             chip,
