@@ -157,16 +157,17 @@ path; `ZEFFY_SLUG` is empty, so it rewrites nothing.
 
 ## Connecting the contact form
 
-`contact.html` posts to [Formsubmit.co](https://formsubmit.co) — free, no server code.
-Delivery is driven by the `FORM` constant at the top of `js/main.js`: Formsubmit's AJAX
-endpoint today; paste the client's Web3Forms access key into `web3formsKey` and it switches
-to Web3Forms (the form's `action=` stays as the no-JS fallback).
+`contact.html` posts to the Foundation's own backend, `https://fcdcdb.ericolsen.studio/api/form/send`
+(the same PocketBase the members area uses; source and README in `../backend/`, settings in
+`pb_hooks/siteform_config.js` there). It saves the message and emails it to fcdcfoundation01@gmail.com.
+It replaced Formsubmit.co on 2026-12-28.
 
-1. Replace `YOUR-EMAIL@EXAMPLE.COM` in the form `action` with the Foundation's inbox.
-2. Submit the form once. Formsubmit emails a one-time activation link; **the form does
-   not deliver until it is clicked.**
-3. Swap the address for the hashed endpoint Formsubmit provides, so the address is not
-   exposed in page source.
+- `js/main.js` (`FORM` at the top) sends the form, gives up after 20 seconds, and shows the result
+  in the status line under the button. The message counts as sent only when the backend says so.
+- Without JavaScript the form posts to its `action=` and the backend shows a short thank-you page.
+- The host must stay in `connect-src` and `form-action` in `.htaccess`.
+- A post from anywhere but https://fcdcfoundation.org (a local preview, for one) is marked [TEST]
+  and goes to the studio, not the Foundation.
 
 ---
 

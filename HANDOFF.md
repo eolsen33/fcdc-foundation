@@ -14,7 +14,7 @@ Grouped by how much it blocks launch.
 | # | What | Where | Why it matters |
 |---|------|-------|----------------|
 | 1 | ~~**Public phone number**~~ | footer + `contact.html` | ✅ Supplied — (401) 864-6997, live on every page. |
-| 2 | **Formsubmit activation click** | `contact.html` | Address is set to fcdcfoundation01@gmail.com. ⚠️ Submit the form once and click the confirmation email Formsubmit sends — **it will not deliver until you do.** |
+| 2 | ~~**Formsubmit activation click**~~ | `contact.html` | No longer needed (2026-12-28): the form now goes through the Foundation's own backend to fcdcfoundation01@gmail.com, with nothing to activate. |
 | 3 | **Florida charity registration number (`CH#####`)** | footer | Required alongside the state solicitation disclosure, which is already in place. If registration lapsed, renew before soliciting. |
 | 4 | **Zeffy account + form slug** | `js/donate-config.js` | The no-fee donation form. Until this is set, giving falls back to your existing PayPal button and the mailing address — both live and working. |
 | 5 | **Confirm the mailing address** | footer, `ways-to-give.html` | We carried over *55 Black Alder Dr, Palm Coast, FL 32137* from the old site. Confirm it is still correct. |
@@ -83,7 +83,7 @@ For reference, against the audit:
 - **Accessibility (was F)** — alt text everywhere, real heading structure, keyboard and
   screen-reader support, AA/AAA contrast, 44px tap targets
 - **Security (was D)** — header block supplied in `README.md`; the aging PHP mailer is
-  replaced with Formsubmit
+  replaced with the Foundation's own contact form backend
 - **Performance (was D)** — the 1.6 MB homepage graphic is now **20 KB**; fonts are
   self-hosted, images are WebP with fallbacks and explicit dimensions
 - **Design & donations (was C)** — persistent donate button, sticky on mobile; a zero-fee

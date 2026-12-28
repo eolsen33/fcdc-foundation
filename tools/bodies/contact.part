@@ -15,31 +15,22 @@
           <p>We are a volunteer organization, so give us a couple of days to reply.</p>
 
           <!--
-            FORM DELIVERY — Formsubmit.co
-            Free, no server code, spam-filtered, and it keeps this a fully static site.
+            FORM DELIVERY: the Foundation's own form backend (PocketBase on the studio
+            server, https://fcdcdb.ericolsen.studio, the same one the members area uses).
+            It saves the message and emails it to fcdcfoundation01@gmail.com.
+            Source and settings: ../backend (pb_hooks/siteform*.js).
 
-            Address is set to the Foundation's real inbox (fcdcfoundation01@gmail.com).
-
-            [CLIENT ACTION — STILL REQUIRED] Submit this form once yourself. Formsubmit sends a
-            one-time confirmation link to that address; THE FORM DOES NOT DELIVER UNTIL IT IS
-            CLICKED. After confirming, swap the address for the hashed endpoint Formsubmit
-            gives you so the address is not exposed in the page source.
-
-            Delivery is driven by the FORM constant at the top of js/main.js — Formsubmit's
-            AJAX endpoint today, Web3Forms as soon as the client's access key is pasted in.
-            The action= below is the no-JavaScript fallback.
+            js/main.js sends the form and shows the result in the status line below.
+            The action= is the no-JavaScript fallback: the backend answers with its own
+            short "Thank you" page that links back to the site.
           -->
           <form class="form" id="contact-form"
-                action="https://formsubmit.co/fcdcfoundation01@gmail.com"
+                action="https://fcdcdb.ericolsen.studio/api/form/send"
                 method="POST">
 
+            <!-- Form plumbing: subject line and bot traps -->
             <input type="hidden" name="_subject" value="New message from fcdcfoundation.org">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_next" value="https://fcdcfoundation.org/contact.html?sent=1">
-            <!-- Formsubmit's own honeypot -->
             <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <!-- Web3Forms' honeypot: a checkbox named botcheck -->
             <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
             <div class="field">

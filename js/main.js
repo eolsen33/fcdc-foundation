@@ -3,38 +3,42 @@
 (function () {
   'use strict';
 
-  // Form delivery — Formsubmit today, Web3Forms once the client's key arrives.
-  const FORM = { endpoint: "https://formsubmit.co/ajax/fcdcfoundation01@gmail.com", web3formsKey: "" }; // when the Web3Forms key arrives: set web3formsKey and the endpoint switches automatically
+  // Form delivery: the Foundation's own form backend (PocketBase on the studio server,
+  // the same one the members area uses). Source and settings: ../backend.
+  const FORM = { endpoint: "https://fcdcdb.ericolsen.studio/api/form/send", timeoutMs: 20000 };
 
-  // POSTs a form as JSON. Resolves only on a confirmed delivery — Formsubmit
-  // answers 200 even when it drops a message, so the body is what counts.
+  // POSTs a form as JSON. Resolves only when the backend confirms the message was
+  // delivered; a slow or failed request rejects so the page can show the email and phone.
+  // A rejection carries the backend's own explanation in err.shown when it gave one.
   function sendForm(form) {
     var data = {};
     new FormData(form).forEach(function (value, key) {
       data[key] = key in data ? data[key] + ', ' + value : value;
     });
-    if (data._subject) data.subject = data._subject;
-    var url = FORM.endpoint;
-    if (FORM.web3formsKey) {
-      url = 'https://api.web3forms.com/submit';
-      data.access_key = FORM.web3formsKey;
-      Object.keys(data).forEach(function (key) { if (key.charAt(0) === '_') delete data[key]; });
-    }
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, FORM.timeoutMs) : null;
     var httpOk = false;
-    return fetch(url, {
+    return fetch(FORM.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
+      signal: ctl ? ctl.signal : undefined
     })
       .then(function (res) {
         httpOk = res.ok;
         return res.json().catch(function () { return {}; });
       })
       .then(function (out) {
-        if (!httpOk || !(out.success === true || out.success === 'true')) {
-          throw new Error(out.message || 'Form submission failed');
+        if (timer) clearTimeout(timer);
+        if (!httpOk || out.ok !== true) {
+          var err = new Error(out.error || 'Form submission failed');
+          err.shown = typeof out.error === 'string' ? out.error : '';
+          throw err;
         }
         return out;
+      }, function (err) {
+        if (timer) clearTimeout(timer);
+        throw err;
       });
   }
 
@@ -200,8 +204,8 @@
         return;
       }
 
-      // Send it ourselves so delivery is confirmed — the plain POST redirects
-      // even when Formsubmit drops the message. With JS off it still posts.
+      // Send it ourselves so the result shows here on the page. With JS off the
+      // form still posts to its action= and the backend shows its own thank-you page.
       e.preventDefault();
       var btn = form.querySelector('button[type="submit"]');
       if (btn) {
@@ -215,8 +219,8 @@
           form.reset();
           if (status) status.textContent = 'Thank you — your message is on its way. We will reply within a couple of days.';
         })
-        .catch(function () {
-          if (status) status.textContent = 'Something went wrong. Please email fcdcfoundation01@gmail.com or call (401) 864-6997.';
+        .catch(function (err) {
+          if (status) status.textContent = (err && err.shown) || 'Something went wrong. Please email fcdcfoundation01@gmail.com or call (401) 864-6997.';
         })
         .then(function () {
           if (btn) {

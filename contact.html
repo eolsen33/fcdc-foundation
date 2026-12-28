@@ -17,7 +17,7 @@
 
 <link rel="icon" href="assets/img/hope-logo.png">
 <link rel="preload" href="assets/fonts/Lexend-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261221a">
+<link rel="stylesheet" href="css/style.css?v=20261228a">
 </head>
 <body>
 
@@ -70,17 +70,23 @@
           <h2>Send us a message</h2>
           <p>We are a volunteer organization, so give us a couple of days to reply.</p>
 
+          <!--
+            FORM DELIVERY: the Foundation's own form backend (PocketBase on the studio
+            server, https://fcdcdb.ericolsen.studio, the same one the members area uses).
+            It saves the message and emails it to fcdcfoundation01@gmail.com.
+            Source and settings: ../backend (pb_hooks/siteform*.js).
+
+            js/main.js sends the form and shows the result in the status line below.
+            The action= is the no-JavaScript fallback: the backend answers with its own
+            short "Thank you" page that links back to the site.
+          -->
           <form class="form" id="contact-form"
-                action="https://formsubmit.co/fcdcfoundation01@gmail.com"
+                action="https://fcdcdb.ericolsen.studio/api/form/send"
                 method="POST">
 
+            <!-- Form plumbing: subject line and bot traps -->
             <input type="hidden" name="_subject" value="New message from fcdcfoundation.org">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_next" value="https://fcdcfoundation.org/contact.html?sent=1">
-            <!-- Formsubmit's own honeypot -->
             <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <!-- Web3Forms' honeypot: a checkbox named botcheck -->
             <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
             <div class="field">
@@ -365,6 +371,6 @@
 </footer>
 
 <script src="js/donate-config.js"></script>
-<script src="js/main.js?v=20261221a" defer></script>
+<script src="js/main.js?v=20261228a" defer></script>
 </body>
 </html>
